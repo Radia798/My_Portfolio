@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Radia's Portfolio</title>
+
+  <!-- Fonts + Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+
+  <style>
+    :root {
+      --bg:#00021a;
+      --panel: #12123e;
+      --text:#fff;
+      --accent: rgb(170,107,228);
+      --muted: rgba(#4da6ff);
+    }
+
+    /* Day mode */
+    body.day-mode {
+      --bg: #f6f6f6;
+      --panel: #e6e6ea;
+      --text: #111;
+      --muted: rgba(0,0,0,0.7);
+      --accent: rgb(120,67,190);
+    }
+
+    html { scroll-behavior: smooth; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Poppins', sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      transition: background .35s, color .35s;
+      cursor: none;
+    }
+
+    /* ---------- CUSTOM CURSOR ---------- */
+    .cursor {
+      position: fixed;
+      top: 0; left: 0;
+      width: 16px; height: 16px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform .12s ease, background .12s ease, opacity .12s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor.big { transform: translate(-50%, -50%) scale(2.4); opacity: .9; }
+
+    /* ---------- NAV ---------- */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      height: 72px;
+      padding: 0 40px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      transition: background .35s;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      list-style: none;
+      flex: 2;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 500;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex: 1;
+      gap: 14px;
+    }
+
+    /* Theme toggle */
+    #themeToggle {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* Hamburger */
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ---------- RESPONSIVE NAV ---------- */
+    @media (max-width: 880px) {
+      nav {
+        flex-wrap: wrap;
+        padding: 0 20px;
+      }
+
+      .nav-links {
+        flex-direction: column;
+        width: 100%;
+        display: none;
+        background: var(--panel);
+        padding: 10px 0;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .nav-links.show { display: flex; }
+      .nav-links li { padding: 8px 0; }
+
+      .menu-toggle { display: block; }
+    }
+
+    /* ---------- HERO ---------- */
+    .firstsection {
+      max-width: 80vw;
+      margin: 80px auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .leftsection { flex: 1; font-size: 2rem; }
+    .leftsection div { font-size: 1.1rem; margin-top: 8px; color: var(--muted); }
+    #element { color: var(--accent); display: inline-block; margin-top: 6px; }
+    .rightsection { flex: 1; display: flex; justify-content: flex-end; }
+    .rightsection img { max-width: 360px; width: 100%; border-radius: 8px; }
+
+    .resume-btn {
+      display: inline-block;
+      margin-top: 18px;
+      background: var(--accent);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 26px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform .12s, background .12s;
+    }
+    .resume-btn:hover { background: rgba(120,67,190,0.95); transform: translateY(-3px); }
+
+    /* ---------- SECTIONS ---------- */
+    section { max-width: 80vw; margin: 60px auto; text-align: left; }
+    h1, h2 { color: var(--accent); margin-bottom: 12px; }
+
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .about-text { max-width: 650px; color: var(--text); }
+
+    /* ---------- SKILLS ---------- */
+    .skills-container { display: flex; flex-wrap: wrap; gap: 12px; }
+    .skill {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--panel); padding: 10px 16px; border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: transform .12s ease, background .2s;
+    }
+    .skill i { font-size: 1.25rem; }
+    .skill:hover { transform: translateY(-3px); background: rgba(255,255,255,0.02); }
+    .skill { opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .5s ease; }
+    .skill.visible { opacity: 1; transform: translateY(0); }
+
+    /* ---------- PROJECTS ---------- */
+    .projects-placeholder {
+      padding: 28px; border-radius: 10px; border: 2px dashed rgba(255,255,255,0.08);
+      color: var(--muted); background: linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+    }
+
+    /* ---------- CONTACT ---------- */
+    .contact-info { display: flex; flex-direction: column; gap: 10px; }
+    .contact-info a { color: var(--muted); text-decoration: none; }
+    .contact-info a:hover { color: var(--accent); }
+
+    /* ---------- FOOTER ---------- */
+    footer { margin-top: 40px; background: var(--panel); padding: 18px; text-align: center; color: var(--muted); }
+
+    footer a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color .2s;
+}
+
+footer a:hover,
+footer a:active {
+  color: blue;
+}
+
+
+    /* Responsive hero */
+    @media (max-width: 880px) {
+      .firstsection { flex-direction: column; align-items: flex-start; gap: 24px; margin: 40px auto; }
+      .rightsection { justify-content: flex-start; }
+      .rightsection img { max-width: 270px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+
+  <header>
+    <nav>
+      <div class="brand">Radia's Portfolio</div>
+
+      <ul class="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-right">
+        <button id="themeToggle" title="Toggle Day/Night">
+          <i class="fas fa-moon"></i>
+        </button>
+        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="firstsection">
+      <div class="leftsection">
+        Hi, My name is <span style="color:var(--accent)"><strong>Radia Zaman</strong></span>
+        <div>and I am a</div>
+        <div><span id="element"></span></div>
+        <a class="resume-btn" href="resume.pdf" target="_blank" rel="noopener">Get Resume</a>
+      </div>
+
+      <div class="rightsection">
+        <img src="port.png" alt="Radia portrait">
+      </div>
+    </section>
+
+    <section id="about" class="reveal">
+      <div class="about-text">
+        <h1>About Me</h1>
+        <p>
+          Hi! I'm <strong>Radia Zaman</strong>, a curious and passionate <strong>Frontend Developer</strong>.
+          I'm currently studying Computer Science and Engineering at <strong>East West University</strong> (Spring 2025).
+          <br><br>
+          My coding journey started in September 2024 when I completed Phitron's CSE Fundamentals course and
+          learned C, C++, Python, MySQL, JavaScript, and Django.
+          <br><br>
+          Today, I focus on building clean, interactive, and user-friendly websites.
+        </p>
+      </div>
+    </section>
+
+    <section class="reveal">
+      <h2>My Skills</h2>
+      <div class="skills-container" id="skillsContainer">
+        <div class="skill"><i class="devicon-html5-plain colored"></i> HTML</div>
+        <div class="skill"><i class="devicon-css3-plain colored"></i> CSS</div>
+        <div class="skill"><i class="devicon-javascript-plain colored"></i> JavaScript</div>
+        <div class="skill"><i class="devicon-bootstrap-plain colored"></i> Bootstrap</div>
+        <div class="skill"><i class="devicon-tailwindcss-plain colored"></i> Tailwind</div>
+        <div class="skill"><i class="devicon-python-plain colored"></i> Python</div>
+        <div class="skill"><i class="devicon-c-plain colored"></i> C / C++</div>
+        <div class="skill"><i class="devicon-mysql-plain colored"></i> MySQL</div>
+        <div class="skill"><i class="devicon-django-plain colored"></i> Django</div>
+        <div class="skill"><i class="devicon-figma-plain colored"></i> Figma</div>
+        <div class="skill"><i class="devicon-git-plain colored"></i> Git & GitHub</div>
+      </div>
+    </section>
+
+    <section id="projects" class="reveal">
+      <h2>My Projects</h2>
+      <div class="projects-placeholder">🚧 Projects coming soon!</div>
+    </section>
+
+    <section id="contact" class="reveal">
+      <h2>Contact Me</h2>
+      <div class="contact-info">
+        <a href="https://www.linkedin.com/in/radia-zaman-a44587344/" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> LinkedIn</a>
+        <a href="https://github.com/Radia798" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a>
+        <a href="mailto:radiazaman798@gmail.com"><i class="fas fa-envelope"></i> radiazaman798@gmail.com</a>
+        <span><i class="fas fa-phone"></i> 01306897894</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><a href="#about">About</a> | <a href="#projects">Projects</a> | <a href="#contact">Contact</a></div>
+    <p>© 2025 Radia Zaman. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Typed.js -->
+  <script src="https://unpkg.com/typed.js@2.1.0/dist/typed.umd.js"></script>
+
+  <script>
+    // Typed text
+    const typed = new Typed('#element', {
+      strings: ['Front-end Developer.', 'Web Designer.', 'Learner.'],
+      typeSpeed: 50,
+      backSpeed: 40,
+      backDelay: 1000,
+      loop: true
+    });
+
+    // Custom cursor
+    (function customCursor() {
+      const cursor = document.getElementById('cursor');
+      document.addEventListener('mousemove', e => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+      });
+      document.addEventListener('mousedown', () => cursor.classList.add('big'));
+      document.addEventListener('mouseup', () => cursor.classList.remove('big'));
+    })();
+
+    // Theme toggle
+    (function theme() {
+      const btn = document.getElementById('themeToggle');
+      const icon = btn.querySelector('i');
+      if (localStorage.getItem('radia-theme') === 'day') {
+        document.body.classList.add('day-mode');
+        icon.classList.replace('fa-moon', 'fa-sun');
+      }
+      btn.addEventListener('click', () => {
+        document.body.classList.toggle('day-mode');
+        if (document.body.classList.contains('day-mode')) {
+          icon.classList.replace('fa-moon', 'fa-sun');
+          localStorage.setItem('radia-theme', 'day');
+        } else {
+          icon.classList.replace('fa-sun', 'fa-moon');
+          localStorage.setItem('radia-theme', 'dark');
+        }
+      });
+    })();
+
+    // Scroll reveal
+    (function scrollReveal() {
+      const observerOptions = { threshold: 0.15 };
+      const revealObserver = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+      document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+      const skills = document.querySelectorAll('.skill');
+      const skillsObserver = new IntersectionObserver((entries, ob) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            skills.forEach((s, i) => setTimeout(() => s.classList.add('visible'), i * 80));
+            ob.disconnect();
+          }
+        });
+      }, { threshold: 0.2 });
+      const skillsContainer = document.getElementById('skillsContainer');
+      if (skillsContainer) skillsObserver.observe(skillsContainer);
+    })();
+
+    // Mobile menu
+    (function mobileMenu() {
+      const toggle = document.getElementById('menuToggle');
+      const navList = document.querySelector('.nav-links');
+      toggle.addEventListener('click', () => navList.classList.toggle('show'));
+    })();
+  </script>
+</body>
+</html>
